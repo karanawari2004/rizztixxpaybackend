@@ -33,6 +33,10 @@ function getNumber(data, ...keys) {
   return 0;
 }
 
+// ========================================
+// CALCULATE REPORT
+// ========================================
+
 function calculateReport(data) {
   const topups = getNumber(data, "topups", "topUps");
   const sales = getNumber(data, "sales");
@@ -42,6 +46,9 @@ function calculateReport(data) {
   const card = getNumber(data, "card");
   const cash = getNumber(data, "cash");
   const upi = getNumber(data, "upi");
+
+  // POS Wallet - Display only
+  const posWallet = getNumber(data, "posWallet");
 
   const coverAmount = getNumber(data, "coverAmount");
   const updateAmount = getNumber(data, "updateAmount");
@@ -67,7 +74,7 @@ function calculateReport(data) {
     ? getNumber(data, "gstRate")
     : 18;
 
-  // Original activation amount - no change
+  // Original activation amount
   const activationAmount = roundMoney(
     activations * activationRate
   );
@@ -77,7 +84,6 @@ function calculateReport(data) {
   );
 
   // Breakage-specific activation rate
-  // If activationRate is 84.746, use 100 only for breakage.
   let breakageActivationRate;
 
   if (Math.abs(activationRate - 84.746) < 0.001) {
@@ -95,14 +101,16 @@ function calculateReport(data) {
     topups - sales - breakageActivationAmount
   );
 
-
   const licenceFeeRateValue =
-    licenceFeeRate < 1 ? licenceFeeRate : licenceFeeRate / 100;
+    licenceFeeRate < 1
+      ? licenceFeeRate
+      : licenceFeeRate / 100;
 
   const licenceFee = roundMoney(
     topups * licenceFeeRateValue
   );
 
+  // POS Wallet is NOT included in paymentsTotal
   const paymentsTotal = roundMoney(
     card + upi + updateAmount
   );
@@ -135,6 +143,9 @@ function calculateReport(data) {
     cash,
     upi,
 
+    // POS Wallet saved separately
+    posWallet,
+
     coverAmount,
     updateAmount,
 
@@ -161,6 +172,10 @@ function calculateReport(data) {
     payable,
   };
 }
+
+// ========================================
+// VALIDATE INPUT
+// ========================================
 
 function validateInput(body) {
   if (!body.clubName || !String(body.clubName).trim()) {
@@ -211,6 +226,7 @@ function validateInput(body) {
     ["card"],
     ["cash"],
     ["upi"],
+    ["posWallet"],
     ["coverAmount"],
     ["updateAmount"],
     ["activations", "activationCount"],
@@ -301,6 +317,10 @@ function validateInput(body) {
   return null;
 }
 
+// ========================================
+// PREPARE REPORT DATA
+// ========================================
+
 function prepareReportData(body, refNo = generateRefNo()) {
   const inputData = {
     clubName: String(body.clubName || "").trim(),
@@ -320,6 +340,9 @@ function prepareReportData(body, refNo = generateRefNo()) {
     card: getNumber(body, "card"),
     cash: getNumber(body, "cash"),
     upi: getNumber(body, "upi"),
+
+    // POS Wallet
+    posWallet: getNumber(body, "posWallet"),
 
     coverAmount: getNumber(body, "coverAmount"),
     updateAmount: getNumber(body, "updateAmount"),
@@ -355,6 +378,10 @@ function prepareReportData(body, refNo = generateRefNo()) {
   };
 }
 
+// ========================================
+// CREATE REPORT
+// ========================================
+
 exports.createAdminData = async (req, res) => {
   try {
     console.log("Received report input:", req.body);
@@ -376,6 +403,7 @@ exports.createAdminData = async (req, res) => {
       reportId: report._id,
       clubName: report.clubName,
       eventId: report.eventId,
+      posWallet: report.posWallet,
       coverAmount: report.coverAmount,
       updateAmount: report.updateAmount,
       subTotal: report.subTotal,
@@ -401,6 +429,10 @@ exports.createAdminData = async (req, res) => {
   }
 };
 
+// ========================================
+// GET ALL REPORTS
+// ========================================
+
 exports.getAdminData = async (req, res) => {
   try {
     const reports = await Report.find().sort({
@@ -421,6 +453,10 @@ exports.getAdminData = async (req, res) => {
     });
   }
 };
+
+// ========================================
+// GET REPORT BY ID
+// ========================================
 
 exports.getAdminDataById = async (req, res) => {
   try {
@@ -455,6 +491,10 @@ exports.getAdminDataById = async (req, res) => {
     });
   }
 };
+
+// ========================================
+// UPDATE REPORT
+// ========================================
 
 exports.updateAdminData = async (req, res) => {
   try {
@@ -528,6 +568,12 @@ exports.updateAdminData = async (req, res) => {
         req.body.updateAmount ??
         existingReport.updateAmount ??
         0,
+
+      // Preserve existing POS Wallet if not provided
+      posWallet:
+        req.body.posWallet ??
+        existingReport.posWallet ??
+        0,
     };
 
     const inputError = validateInput(mergedInput);
@@ -570,6 +616,10 @@ exports.updateAdminData = async (req, res) => {
   }
 };
 
+// ========================================
+// DELETE REPORT
+// ========================================
+
 exports.deleteAdminData = async (req, res) => {
   try {
     const { id } = req.params;
@@ -603,5 +653,9 @@ exports.deleteAdminData = async (req, res) => {
     });
   }
 };
+
+// ========================================
+// EXPORT CALCULATION
+// ========================================
 
 exports.calculateReport = calculateReport;

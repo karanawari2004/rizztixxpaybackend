@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 const crypto = require("crypto");
 
@@ -40,18 +39,16 @@ const reportSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
-    
-    
+
     coverAmount: {
-  type: Number,
-  default: 0,
-},
+      type: Number,
+      default: 0,
+    },
 
-updateAmount: {
-  type: Number,
-  default: 0,
-},
-
+    updateAmount: {
+      type: Number,
+      default: 0,
+    },
 
     sales: {
       type: Number,
@@ -86,6 +83,13 @@ updateAmount: {
     upi: {
       type: Number,
       required: true,
+      min: 0,
+    },
+
+    // POS Wallet (Handover): optional, display only on the report
+    posWallet: {
+      type: Number,
+      default: 0,
       min: 0,
     },
 
