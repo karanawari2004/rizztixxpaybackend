@@ -20,6 +20,7 @@ function hashSessionId(sessionId) {
 
 async function setAuthCookie(res, account) {
   const sessionId = crypto.randomBytes(32).toString("hex");
+  const options = getCookieOptions();
 
   await Session.create({
     tokenId: hashSessionId(sessionId),
@@ -27,9 +28,11 @@ async function setAuthCookie(res, account) {
     expiresAt: new Date(Date.now() + sessionDurationMs),
   });
 
-  clearAuthCookie(res);
+  // Only clear legacy access_token; setting session_id overwrites any prior
+  // value without emitting a duplicate Set-Cookie: session_id= header.
+  res.clearCookie("access_token", options);
   res.cookie("session_id", sessionId, {
-    ...getCookieOptions(),
+    ...options,
     maxAge: sessionDurationMs,
   });
 }

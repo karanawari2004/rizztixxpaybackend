@@ -13,6 +13,7 @@ const accountRoutes = require("./Router/AccountRouter");
 const AdminRouter = require("./Router/AdminRouter");
 const addClubRouter = require("./Router/AddClubRouter");
 const ensureInitialAccount = require("./utils/initialAccount");
+const Session = require("./model/Session");
 
 const app = express();
 
@@ -211,6 +212,20 @@ async function startServer() {
 
     console.log("MongoDB connected successfully");
     console.log("Database:", mongoose.connection.name);
+
+    // Drop legacy TTL index if it exists so sessions do not auto-expire
+    try {
+      await Session.collection.dropIndex("expiresAt_1");
+    } catch (indexError) {
+      if (
+        indexError.codeName !== "IndexNotFound" &&
+        indexError.codeName !== "NamespaceNotFound" &&
+        indexError.code !== 27 &&
+        indexError.code !== 26
+      ) {
+        throw indexError;
+      }
+    }
 
     // Create initial admin account if required
     await ensureInitialAccount();

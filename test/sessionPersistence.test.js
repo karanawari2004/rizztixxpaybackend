@@ -37,7 +37,7 @@ test("session cookie is backed by a hashed MongoDB session", async () => {
     records.find(
       (record) =>
         record.tokenId === query.tokenId &&
-        record.expiresAt > query.expiresAt.$gt
+        (!query.expiresAt?.$gt || record.expiresAt > query.expiresAt.$gt)
     ) || null;
   Account.findById = async (id) =>
     String(id) === account._id.toString() ? account : null;
@@ -67,7 +67,7 @@ test("session cookie is backed by a hashed MongoDB session", async () => {
     assert.equal(cookieOptions.sameSite, "lax");
     assert.equal(cookieOptions.path, "/");
     assert.equal(cookieOptions.maxAge, 8 * 60 * 60 * 1000);
-    assert.deepEqual(clearedCookies, ["session_id", "access_token"]);
+    assert.deepEqual(clearedCookies, ["access_token"]);
 
     const req = { cookies: { session_id: cookie } };
     const res = {
@@ -145,7 +145,7 @@ test("missing and unknown session cookies are rejected", async () => {
 
     assert.equal(invalidNextCalled, false);
     assert.equal(invalidRes.statusCode, 401);
-    assert.equal(invalidRes.body.message, "Session expired. Please log in again");
+    assert.equal(invalidRes.body.message, "Please log in");
     assert.deepEqual(invalidRes.clearedCookies, ["session_id", "access_token"]);
   } finally {
     Session.findOne = originalFindOne;
@@ -196,7 +196,7 @@ test("login, session lookup, and logout use the server-side session", async () =
     records.find(
       (record) =>
         record.tokenId === query.tokenId &&
-        record.expiresAt > query.expiresAt.$gt
+        (!query.expiresAt?.$gt || record.expiresAt > query.expiresAt.$gt)
     ) || null;
   Session.deleteOne = async (query) => {
     const index = records.findIndex(
