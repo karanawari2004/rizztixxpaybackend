@@ -1,16 +1,18 @@
 const crypto = require("crypto");
 const Session = require("../model/Session");
 
-const isProd = process.env.NODE_ENV === "production";
 const sessionDurationMs = 8 * 60 * 60 * 1000;
 
-const cookieOptions = {
-  httpOnly: true,
-  secure: isProd,
-  sameSite: isProd ? "none" : "lax",
-  path: "/",
-  maxAge: sessionDurationMs,
-};
+function getCookieOptions() {
+  const isProd = process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
+    path: "/",
+  };
+}
 
 function hashSessionId(sessionId) {
   return crypto.createHash("sha256").update(sessionId).digest("hex");
@@ -26,16 +28,14 @@ async function setAuthCookie(res, account) {
   });
 
   clearAuthCookie(res);
-  res.cookie("session_id", sessionId, cookieOptions);
+  res.cookie("session_id", sessionId, {
+    ...getCookieOptions(),
+    maxAge: sessionDurationMs,
+  });
 }
 
 function clearAuthCookie(res) {
-  const options = {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? "none" : "lax",
-    path: "/",
-  };
+  const options = getCookieOptions();
 
   res.clearCookie("session_id", options);
   res.clearCookie("access_token", options);
