@@ -6,7 +6,7 @@ async function authenticateSession(req, res, next) {
   try {
     const sessionId = req.cookies?.session_id;
 
-    // No cookie -> not logged in
+    
     if (!sessionId) {
       return res.status(401).json({
         success: false,
@@ -14,7 +14,7 @@ async function authenticateSession(req, res, next) {
       });
     }
 
-    // Find the session (no expiry check)
+    
     const sessionTokenId = hashSessionId(sessionId);
     const session = await Session.findOne({ tokenId: sessionTokenId });
 
@@ -26,7 +26,7 @@ async function authenticateSession(req, res, next) {
       });
     }
 
-    // Find the account for this session
+    
     const account = await Account.findById(session.accountId);
 
     if (!account) {
@@ -38,7 +38,7 @@ async function authenticateSession(req, res, next) {
       });
     }
 
-    // Logged in: attach user and continue
+    
     req.user = {
       id: account._id.toString(),
       username: account.username,
