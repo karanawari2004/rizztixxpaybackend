@@ -24,6 +24,11 @@ const clubSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    supervisorRate: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
     gstRate: {
       type: Number,
       required: true,

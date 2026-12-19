@@ -131,6 +131,28 @@ const reportSchema = new mongoose.Schema(
       min: 0,
     },
 
+    // NEW: Supervisor quantity (entered by Admin for each report)
+    // default 0 so reports saved before this field existed still load
+    supervisor: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // NEW: Supervisor rate (taken from the selected club)
+    supervisorRate: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // NEW: supervisor x supervisorRate (calculated in the controller)
+    supervisorAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     breakage: {
       type: Number,
       required: true,

@@ -1,6 +1,8 @@
 const Club = require("../model/Club");
 
-
+/* =====================================================
+   CREATE CLUB
+===================================================== */
 exports.createClub = async (req, res) => {
   try {
     const {
@@ -8,16 +10,17 @@ exports.createClub = async (req, res) => {
       licenceFee,
       activationRate,
       manPowerRate,
+      supervisorRate,
       gstRate,
     } = req.body;
 
-    
     if (
       typeof clubName !== "string" ||
       !clubName.trim() ||
       licenceFee === undefined ||
       activationRate === undefined ||
       manPowerRate === undefined ||
+      supervisorRate === undefined ||
       gstRate === undefined
     ) {
       return res.status(400).json({
@@ -29,11 +32,11 @@ exports.createClub = async (req, res) => {
     const licence = Number(licenceFee);
     const activation = Number(activationRate);
     const manpower = Number(manPowerRate);
+    const supervisor = Number(supervisorRate);
     const gst = Number(gstRate);
 
-    
     if (
-      [licence, activation, manpower, gst].some(
+      [licence, activation, manpower, supervisor, gst].some(
         (value) => !Number.isFinite(value) || value < 0
       )
     ) {
@@ -55,6 +58,7 @@ exports.createClub = async (req, res) => {
       licenceFee: licence,
       activationRate: activation,
       manPowerRate: manpower,
+      supervisorRate: supervisor,
       gstRate: gst,
     });
 
@@ -71,10 +75,7 @@ exports.createClub = async (req, res) => {
       });
     }
 
-    if (
-      error.name === "ValidationError" ||
-      error.name === "CastError"
-    ) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
       return res.status(400).json({
         success: false,
         message: error.message,
@@ -90,8 +91,9 @@ exports.createClub = async (req, res) => {
   }
 };
 
-
-
+/* =====================================================
+   GET ALL CLUBS
+===================================================== */
 exports.getAllClubs = async (req, res) => {
   try {
     const clubs = await Club.find().sort({ createdAt: -1 });
@@ -111,8 +113,9 @@ exports.getAllClubs = async (req, res) => {
   }
 };
 
-
-
+/* =====================================================
+   UPDATE CLUB
+===================================================== */
 exports.updateClub = async (req, res) => {
   try {
     const { id } = req.params;
@@ -122,10 +125,10 @@ exports.updateClub = async (req, res) => {
       licenceFee,
       activationRate,
       manPowerRate,
+      supervisorRate,
       gstRate,
     } = req.body;
 
-    
     if (!/^[0-9a-fA-F]{24}$/.test(id)) {
       return res.status(400).json({
         success: false,
@@ -133,13 +136,13 @@ exports.updateClub = async (req, res) => {
       });
     }
 
-    
     if (
       typeof clubName !== "string" ||
       !clubName.trim() ||
       licenceFee === undefined ||
       activationRate === undefined ||
       manPowerRate === undefined ||
+      supervisorRate === undefined ||
       gstRate === undefined
     ) {
       return res.status(400).json({
@@ -151,11 +154,11 @@ exports.updateClub = async (req, res) => {
     const licence = Number(licenceFee);
     const activation = Number(activationRate);
     const manpower = Number(manPowerRate);
+    const supervisor = Number(supervisorRate);
     const gst = Number(gstRate);
 
-    
     if (
-      [licence, activation, manpower, gst].some(
+      [licence, activation, manpower, supervisor, gst].some(
         (value) => !Number.isFinite(value) || value < 0
       )
     ) {
@@ -172,7 +175,6 @@ exports.updateClub = async (req, res) => {
       });
     }
 
-    
     const updatedClub = await Club.findByIdAndUpdate(
       id,
       {
@@ -181,6 +183,7 @@ exports.updateClub = async (req, res) => {
           licenceFee: licence,
           activationRate: activation,
           manPowerRate: manpower,
+          supervisorRate: supervisor,
           gstRate: gst,
         },
       },
@@ -210,10 +213,7 @@ exports.updateClub = async (req, res) => {
       });
     }
 
-    if (
-      error.name === "ValidationError" ||
-      error.name === "CastError"
-    ) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
       return res.status(400).json({
         success: false,
         message: error.message,
@@ -229,13 +229,13 @@ exports.updateClub = async (req, res) => {
   }
 };
 
-
-
+/* =====================================================
+   DELETE CLUB
+===================================================== */
 exports.deleteClub = async (req, res) => {
   try {
     const { id } = req.params;
 
-    
     if (!/^[0-9a-fA-F]{24}$/.test(id)) {
       return res.status(400).json({
         success: false,
