@@ -70,6 +70,10 @@ function calculateReport(data) {
   const manpowerRate = getNumber(data, "manpowerRate");
   const licenceFeeRate = getNumber(data, "licenceFeeRate");
 
+  // Supervisor quantity + rate (rate comes from the selected club)
+  const supervisor = getNumber(data, "supervisor");
+  const supervisorRate = getNumber(data, "supervisorRate");
+
   const gstRate = hasValue(data, "gstRate")
     ? getNumber(data, "gstRate")
     : 18;
@@ -81,6 +85,11 @@ function calculateReport(data) {
 
   const manpowerAmount = roundMoney(
     manPower * manpowerRate
+  );
+
+  // Supervisor amount = supervisor quantity x supervisor rate
+  const supervisorAmount = roundMoney(
+    supervisor * supervisorRate
   );
 
   // Breakage-specific activation rate
@@ -115,10 +124,12 @@ function calculateReport(data) {
     card + upi + updateAmount
   );
 
+  // Invoice sub total includes the supervisor amount
   const subTotal = roundMoney(
     licenceFee +
     activationAmount +
-    manpowerAmount
+    manpowerAmount +
+    supervisorAmount
   );
 
   const gst = roundMoney(
@@ -156,6 +167,10 @@ function calculateReport(data) {
     manPower,
     manpowerRate,
     manpowerAmount,
+
+    supervisor,
+    supervisorRate,
+    supervisorAmount,
 
     breakage,
 
@@ -233,6 +248,8 @@ function validateInput(body) {
     ["manPower", "manpowerCount", "manpower"],
     ["activationRate"],
     ["manpowerRate"],
+    ["supervisor"],
+    ["supervisorRate"],
     ["licenceFeeRate"],
     ["gstRate"],
   ];
@@ -306,6 +323,10 @@ function validateInput(body) {
     return "Manpower must be a whole number";
   }
 
+  if (!Number.isInteger(getNumber(body, "supervisor"))) {
+    return "Supervisor must be a whole number";
+  }
+
   if (licenceFeeRate > 100) {
     return "Licence fee rate cannot exceed 100%";
   }
@@ -363,6 +384,11 @@ function prepareReportData(body, refNo = generateRefNo()) {
     ),
 
     manpowerRate: getNumber(body, "manpowerRate"),
+
+    // Supervisor quantity + rate (old requests without them count as 0)
+    supervisor: getNumber(body, "supervisor"),
+    supervisorRate: getNumber(body, "supervisorRate"),
+
     licenceFeeRate: getNumber(body, "licenceFeeRate"),
 
     gstRate: hasValue(body, "gstRate")
@@ -404,6 +430,9 @@ exports.createAdminData = async (req, res) => {
       clubName: report.clubName,
       eventId: report.eventId,
       posWallet: report.posWallet,
+      supervisor: report.supervisor,
+      supervisorRate: report.supervisorRate,
+      supervisorAmount: report.supervisorAmount,
       coverAmount: report.coverAmount,
       updateAmount: report.updateAmount,
       subTotal: report.subTotal,
@@ -548,6 +577,17 @@ exports.updateAdminData = async (req, res) => {
       manpowerRate:
         req.body.manpowerRate ??
         existingReport.manpowerRate,
+
+      // Supervisor: keep the saved values if the request has none
+      supervisor:
+        req.body.supervisor ??
+        existingReport.supervisor ??
+        0,
+
+      supervisorRate:
+        req.body.supervisorRate ??
+        existingReport.supervisorRate ??
+        0,
 
       licenceFeeRate:
         req.body.licenceFeeRate ??
