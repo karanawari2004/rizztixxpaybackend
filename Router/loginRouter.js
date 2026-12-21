@@ -1,33 +1,44 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
+
 const Account = require("../model/Account");
 const Session = require("../model/Session");
+
 const authenticateSession = require("../middleware/authenticateSession");
-const { setAuthCookie, clearAuthCookie } = require("../utils/authCookie");
+
+const {
+  setAuthCookie,
+  clearAuthCookie,
+  hashSessionId,
+} = require("../utils/authCookie");
 
 const router = express.Router();
 
+// LOGIN
 router.post("/login", async (req, res) => {
-  const { username, password } = req.body || {};
-
-  if (
-    typeof username !== "string" ||
-    !username.trim() ||
-    typeof password !== "string" ||
-    !password
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "Username and password are required",
-    });
-  }
-
   try {
+    const { username, password } = req.body || {};
+
+    if (
+      typeof username !== "string" ||
+      !username.trim() ||
+      typeof password !== "string" ||
+      !password
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Username and password are required",
+      });
+    }
+
     const account = await Account.findOne({
       username: username.trim().toLowerCase(),
     });
 
-    if (!account || !(await bcrypt.compare(password, account.passwordHash))) {
+    if (
+      !account ||
+      !(await bcrypt.compare(password, account.passwordHash))
+    ) {
       return res.status(401).json({
         success: false,
         message: "Invalid username or password",
@@ -35,13 +46,19 @@ router.post("/login", async (req, res) => {
     }
 
     await setAuthCookie(res, account);
-    return res.json({
+
+    return res.status(200).json({
       success: true,
       message: "Login successful",
-      user: { username: account.username, role: account.role },
+      user: {
+        username: account.username,
+        role: account.role,
+      },
     });
+
   } catch (error) {
     console.error("Login error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Unable to log in",
@@ -49,19 +66,42 @@ router.post("/login", async (req, res) => {
   }
 });
 
-
+// SESSION CHECK
 router.get("/session", authenticateSession, (req, res) => {
-  res.json({ success: true, user: req.user });
+  return res.status(200).json({
+    success: true,
+    authenticated: true,
+    user: req.user,
+  });
 });
 
-
-router.post("/logout", authenticateSession, async (req, res, next) => {
+// LOGOUT
+router.post("/logout", async (req, res) => {
   try {
-    await Session.deleteOne({ tokenId: req.sessionTokenId });
+    const sessionId = req.cookies?.session_id;
+
+    if (sessionId) {
+      await Session.deleteOne({
+        tokenId: hashSessionId(sessionId),
+      });
+    }
+
     clearAuthCookie(res);
-    return res.json({ success: true, message: "Logged out successfully" });
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
+
   } catch (error) {
-    return next(error);
+    console.error("Logout error:", error);
+
+    clearAuthCookie(res);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to log out",
+    });
   }
 });
 

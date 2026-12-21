@@ -7,17 +7,26 @@ const sessionSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+
     accountId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Account",
       required: true,
     },
+
     expiresAt: {
       type: Date,
-      required: false,
+      required: true,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
+);
+
+sessionSchema.index(
+  { expiresAt: 1 },
+  { expireAfterSeconds: 0 }
 );
 
 module.exports = mongoose.model("Session", sessionSchema);
