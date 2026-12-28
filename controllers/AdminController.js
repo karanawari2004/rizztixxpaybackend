@@ -53,6 +53,11 @@ function calculateReport(data) {
   const coverAmount = getNumber(data, "coverAmount");
   const updateAmount = getNumber(data, "updateAmount");
 
+  // New Handover Fields - Save Only
+  const cashCorrupt = getNumber(data, "cashCorrupt");
+  const coupon = getNumber(data, "coupon");
+  const cardLost = getNumber(data, "cardLost");
+
   const activations = getNumber(
     data,
     "activations",
@@ -70,7 +75,6 @@ function calculateReport(data) {
   const manpowerRate = getNumber(data, "manpowerRate");
   const licenceFeeRate = getNumber(data, "licenceFeeRate");
 
-  // Supervisor quantity + rate (rate comes from the selected club)
   const supervisor = getNumber(data, "supervisor");
   const supervisorRate = getNumber(data, "supervisorRate");
 
@@ -78,7 +82,6 @@ function calculateReport(data) {
     ? getNumber(data, "gstRate")
     : 18;
 
-  // Original activation amount
   const activationAmount = roundMoney(
     activations * activationRate
   );
@@ -87,12 +90,10 @@ function calculateReport(data) {
     manPower * manpowerRate
   );
 
-  // Supervisor amount = supervisor quantity x supervisor rate
   const supervisorAmount = roundMoney(
     supervisor * supervisorRate
   );
 
-  // Breakage-specific activation rate
   let breakageActivationRate;
 
   if (Math.abs(activationRate - 84.746) < 0.001) {
@@ -105,7 +106,6 @@ function calculateReport(data) {
     activations * breakageActivationRate
   );
 
-  // Breakage calculation
   const breakage = roundMoney(
     topups - sales - breakageActivationAmount
   );
@@ -119,12 +119,11 @@ function calculateReport(data) {
     topups * licenceFeeRateValue
   );
 
-  // POS Wallet is NOT included in paymentsTotal
+  // Existing payment calculation unchanged
   const paymentsTotal = roundMoney(
     card + upi + updateAmount
   );
 
-  // Invoice sub total includes the supervisor amount
   const subTotal = roundMoney(
     licenceFee +
     activationAmount +
@@ -154,11 +153,15 @@ function calculateReport(data) {
     cash,
     upi,
 
-    // POS Wallet saved separately
     posWallet,
 
     coverAmount,
     updateAmount,
+
+    // New fields
+    cashCorrupt,
+    coupon,
+    cardLost,
 
     activations,
     activationRate,
@@ -244,6 +247,12 @@ function validateInput(body) {
     ["posWallet"],
     ["coverAmount"],
     ["updateAmount"],
+
+    // New fields
+    ["cashCorrupt"],
+    ["coupon"],
+    ["cardLost"],
+
     ["activations", "activationCount"],
     ["manPower", "manpowerCount", "manpower"],
     ["activationRate"],
@@ -362,11 +371,15 @@ function prepareReportData(body, refNo = generateRefNo()) {
     cash: getNumber(body, "cash"),
     upi: getNumber(body, "upi"),
 
-    // POS Wallet
     posWallet: getNumber(body, "posWallet"),
 
     coverAmount: getNumber(body, "coverAmount"),
     updateAmount: getNumber(body, "updateAmount"),
+
+    // New Handover Fields
+    cashCorrupt: getNumber(body, "cashCorrupt"),
+    coupon: getNumber(body, "coupon"),
+    cardLost: getNumber(body, "cardLost"),
 
     activations: getNumber(
       body,
@@ -385,7 +398,6 @@ function prepareReportData(body, refNo = generateRefNo()) {
 
     manpowerRate: getNumber(body, "manpowerRate"),
 
-    // Supervisor quantity + rate (old requests without them count as 0)
     supervisor: getNumber(body, "supervisor"),
     supervisorRate: getNumber(body, "supervisorRate"),
 
@@ -429,12 +441,21 @@ exports.createAdminData = async (req, res) => {
       reportId: report._id,
       clubName: report.clubName,
       eventId: report.eventId,
+
       posWallet: report.posWallet,
+
+      // New fields
+      cashCorrupt: report.cashCorrupt,
+      coupon: report.coupon,
+      cardLost: report.cardLost,
+
       supervisor: report.supervisor,
       supervisorRate: report.supervisorRate,
       supervisorAmount: report.supervisorAmount,
+
       coverAmount: report.coverAmount,
       updateAmount: report.updateAmount,
+
       subTotal: report.subTotal,
       gst: report.gst,
       invoiceTotal: report.invoiceTotal,
@@ -578,7 +599,6 @@ exports.updateAdminData = async (req, res) => {
         req.body.manpowerRate ??
         existingReport.manpowerRate,
 
-      // Supervisor: keep the saved values if the request has none
       supervisor:
         req.body.supervisor ??
         existingReport.supervisor ??
@@ -609,10 +629,25 @@ exports.updateAdminData = async (req, res) => {
         existingReport.updateAmount ??
         0,
 
-      // Preserve existing POS Wallet if not provided
       posWallet:
         req.body.posWallet ??
         existingReport.posWallet ??
+        0,
+
+      // New fields - preserve existing values if not provided
+      cashCorrupt:
+        req.body.cashCorrupt ??
+        existingReport.cashCorrupt ??
+        0,
+
+      coupon:
+        req.body.coupon ??
+        existingReport.coupon ??
+        0,
+
+      cardLost:
+        req.body.cardLost ??
+        existingReport.cardLost ??
         0,
     };
 

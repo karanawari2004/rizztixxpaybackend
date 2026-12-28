@@ -80,13 +80,34 @@ const reportSchema = new mongoose.Schema(
       min: 0,
     },
 
+    // NEW: Cash Corrupt
+    cashCorrupt: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // NEW: Coupon
+    coupon: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // NEW: Card Lost
+    cardLost: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     upi: {
       type: Number,
       required: true,
       min: 0,
     },
 
-    // POS Wallet (Handover): optional, display only on the report
+    // POS Wallet (Handover)
     posWallet: {
       type: Number,
       default: 0,
@@ -99,7 +120,6 @@ const reportSchema = new mongoose.Schema(
       min: 0,
     },
 
-    // Entered by Admin for each report
     activationRate: {
       type: Number,
       required: true,
@@ -118,7 +138,6 @@ const reportSchema = new mongoose.Schema(
       min: 0,
     },
 
-    // Entered by Admin for each report
     manpowerRate: {
       type: Number,
       required: true,
@@ -131,22 +150,19 @@ const reportSchema = new mongoose.Schema(
       min: 0,
     },
 
-    // NEW: Supervisor quantity (entered by Admin for each report)
-    // default 0 so reports saved before this field existed still load
+    // Supervisor
     supervisor: {
       type: Number,
       default: 0,
       min: 0,
     },
 
-    // NEW: Supervisor rate (taken from the selected club)
     supervisorRate: {
       type: Number,
       default: 0,
       min: 0,
     },
 
-    // NEW: supervisor x supervisorRate (calculated in the controller)
     supervisorAmount: {
       type: Number,
       default: 0,
@@ -158,7 +174,6 @@ const reportSchema = new mongoose.Schema(
       required: true,
     },
 
-    // Entered by Admin for each report
     licenceFeeRate: {
       type: Number,
       required: true,
@@ -184,7 +199,7 @@ const reportSchema = new mongoose.Schema(
       min: 0,
     },
 
-    // GST percentage: defaults to 18% when not supplied
+    // GST
     gstRate: {
       type: Number,
       required: true,
@@ -193,7 +208,6 @@ const reportSchema = new mongoose.Schema(
       max: 100,
     },
 
-    // Calculated GST amount
     gst: {
       type: Number,
       required: true,
