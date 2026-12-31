@@ -54,7 +54,7 @@ function calculateReport(data) {
   const updateAmount = getNumber(data, "updateAmount");
 
   // New Handover Fields - Save Only
-  const cashCorrupt = getNumber(data, "cashCorrupt");
+  const cardCorrupt = getNumber(data, "cardCorrupt");
   const coupon = getNumber(data, "coupon");
   const cardLost = getNumber(data, "cardLost");
 
@@ -159,7 +159,7 @@ function calculateReport(data) {
     updateAmount,
 
     // New fields
-    cashCorrupt,
+    cardCorrupt,
     coupon,
     cardLost,
 
@@ -249,7 +249,7 @@ function validateInput(body) {
     ["updateAmount"],
 
     // New fields
-    ["cashCorrupt"],
+    ["cardCorrupt"],
     ["coupon"],
     ["cardLost"],
 
@@ -377,7 +377,7 @@ function prepareReportData(body, refNo = generateRefNo()) {
     updateAmount: getNumber(body, "updateAmount"),
 
     // New Handover Fields
-    cashCorrupt: getNumber(body, "cashCorrupt"),
+    cardCorrupt: getNumber(body, "cardCorrupt"),
     coupon: getNumber(body, "coupon"),
     cardLost: getNumber(body, "cardLost"),
 
@@ -445,7 +445,7 @@ exports.createAdminData = async (req, res) => {
       posWallet: report.posWallet,
 
       // New fields
-      cashCorrupt: report.cashCorrupt,
+      cardCorrupt: report.cardCorrupt,
       coupon: report.coupon,
       cardLost: report.cardLost,
 
@@ -635,9 +635,9 @@ exports.updateAdminData = async (req, res) => {
         0,
 
       // New fields - preserve existing values if not provided
-      cashCorrupt:
-        req.body.cashCorrupt ??
-        existingReport.cashCorrupt ??
+      cardCorrupt:
+        req.body.cardCorrupt ??
+        existingReport.cardCorrupt ??
         0,
 
       coupon:

@@ -80,8 +80,8 @@ const reportSchema = new mongoose.Schema(
       min: 0,
     },
 
-    // NEW: Cash Corrupt
-    cashCorrupt: {
+    // NEW: Card Corrupt
+    cardCorrupt: {
       type: Number,
       default: 0,
       min: 0,
